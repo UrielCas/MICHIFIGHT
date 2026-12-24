@@ -1,0 +1,12 @@
+{
+  "name": "michifight",
+  "version": "0.1.0",
+  "description": "MICHIFIGHT - Juego de pelea 2D de gatos para iPhone y PC",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node scripts/build.js"
+  }
+}

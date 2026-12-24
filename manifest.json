@@ -1,0 +1,26 @@
+{
+  "name": "MICHIFIGHT",
+  "short_name": "MICHIFIGHT",
+  "description": "Juego de pelea 2D de gatos con modo torneo y pelea libre.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1b1429",
+  "theme_color": "#ff8a3d",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./assets/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
