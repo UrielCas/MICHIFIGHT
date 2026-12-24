@@ -1,4 +1,13 @@
 const MUTE_STORAGE_KEY = 'michifight_muted';
+const MUSIC_STORAGE_KEY = 'michifight_pet_music';
+const CAT_VOICE_PITCH = {
+  simba: 0.94,
+  chiquitin: 1.24,
+  felina: 1.12,
+  monica: 1.04,
+  chanclita: 1.16
+};
+const COZY_MELODY = [523.25, 659.25, 587.33, 783.99, 659.25, 523.25, 440, 587.33];
 
 /**
  * Web Audio API procedural sound effects synthesizer.
@@ -8,6 +17,11 @@ export class SoundManager {
   constructor() {
     this.ctx = null;
     this.muted = this._loadMuteState();
+    this._musicEnabled = this._loadMusicState();
+    this._musicTimer = null;
+    this._musicStep = 0;
+    this._lastNeedMeowTs = 0;
+    this._needMeowCooldownMap = new Map();
     this._noiseBuffer = null;
     this._unlockBound = () => this.unlock();
 
@@ -15,6 +29,24 @@ export class SoundManager {
       window.addEventListener('pointerdown', this._unlockBound, { passive: true });
       window.addEventListener('touchstart', this._unlockBound, { passive: true });
       window.addEventListener('keydown', this._unlockBound, { passive: true });
+    }
+  }
+
+  _loadMusicState() {
+    try {
+      return typeof localStorage !== 'undefined' && localStorage.getItem(MUSIC_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  _saveMusicState() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(MUSIC_STORAGE_KEY, this._musicEnabled ? '1' : '0');
+      }
+    } catch {
+      // Ignore storage errors
     }
   }
 
@@ -43,7 +75,52 @@ export class SoundManager {
   setMuted(muted) {
     this.muted = Boolean(muted);
     this._saveMuteState();
+    if (this.muted) {
+      this.stopCozyMusic();
+    }
     return this.muted;
+  }
+
+  isMusicEnabled() {
+    return this._musicEnabled;
+  }
+
+  toggleMusic() {
+    this._musicEnabled = !this._musicEnabled;
+    this._saveMusicState();
+    if (this._musicEnabled && !this.muted) {
+      this.startCozyMusic();
+    } else {
+      this.stopCozyMusic();
+    }
+    return this._musicEnabled;
+  }
+
+  startCozyMusic() {
+    if (!this._musicEnabled || this.muted || this._musicTimer) return;
+    if (typeof setInterval === 'undefined') return;
+    this._musicTimer = setInterval(() => {
+      if (!this._musicEnabled || this.muted) {
+        this.stopCozyMusic();
+        return;
+      }
+      const freq = COZY_MELODY[this._musicStep % COZY_MELODY.length];
+      this._musicStep += 1;
+      this._tone({
+        type: 'sine',
+        freqStart: freq,
+        freqEnd: freq * 1.003,
+        duration: 0.42,
+        gain: 0.032
+      });
+    }, 750);
+  }
+
+  stopCozyMusic() {
+    if (this._musicTimer) {
+      clearInterval(this._musicTimer);
+      this._musicTimer = null;
+    }
   }
 
   toggleMute() {
@@ -300,5 +377,120 @@ export class SoundManager {
   playCoin() {
     this._tone({ type: 'sine', freqStart: 987.77, freqEnd: 987.77, duration: 0.07, gain: 0.11 });
     this._tone({ type: 'sine', freqStart: 1318.51, freqEnd: 1318.51, duration: 0.16, gain: 0.11, delay: 0.065 });
+  }
+
+  /**
+   * Need-specific procedural meow with per-cat voice pitch and cooldown.
+   * needType: 'hunger' | 'energy' | 'clean' | 'happiness'
+   * Returns true if played, false if skipped by mute/cooldown/suspension.
+   */
+  playNeedMeow(needType, catId = 'simba', { bypassCooldown = false } = {}) {
+    const ctx = this._ready();
+    if (!ctx) return false;
+
+    const nowMs = Date.now();
+    const key = `${catId}:${needType}`;
+    if (!bypassCooldown) {
+      if (nowMs - this._lastNeedMeowTs < 3800) return false;
+      const lastForKey = this._needMeowCooldownMap.get(key) || 0;
+      if (nowMs - lastForKey < 6500) return false;
+    }
+
+    this._lastNeedMeowTs = nowMs;
+    this._needMeowCooldownMap.set(key, nowMs);
+
+    const pitch = CAT_VOICE_PITCH[catId] || 1.0;
+
+    switch (needType) {
+      case 'hunger': {
+        // Long pleading meow
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const amp = ctx.createGain();
+        osc.type = 'triangle';
+        overtone.type = 'sine';
+        osc.frequency.setValueAtTime(390 * pitch, now);
+        osc.frequency.exponentialRampToValueAtTime(720 * pitch, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(430 * pitch, now + 0.44);
+        overtone.frequency.setValueAtTime(780 * pitch, now);
+        overtone.frequency.exponentialRampToValueAtTime(1180 * pitch, now + 0.16);
+        overtone.frequency.exponentialRampToValueAtTime(640 * pitch, now + 0.44);
+
+        amp.gain.setValueAtTime(0.001, now);
+        amp.gain.linearRampToValueAtTime(0.14, now + 0.05);
+        amp.gain.setValueAtTime(0.12, now + 0.24);
+        amp.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+
+        osc.connect(amp);
+        overtone.connect(amp);
+        amp.connect(ctx.destination);
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + 0.48);
+        overtone.stop(now + 0.48);
+        return true;
+      }
+
+      case 'energy': {
+        // Low sleepy meow + soft yawn exhale
+        this._tone({
+          type: 'triangle',
+          freqStart: 360 * pitch,
+          freqEnd: 240 * pitch,
+          duration: 0.34,
+          gain: 0.11
+        });
+        this._noise({
+          duration: 0.26,
+          gain: 0.06,
+          filterFreq: 750,
+          filterType: 'bandpass',
+          delay: 0.16
+        });
+        return true;
+      }
+
+      case 'clean': {
+        // Short demanding chirp-meow
+        this._tone({
+          type: 'sawtooth',
+          freqStart: 560 * pitch,
+          freqEnd: 410 * pitch,
+          duration: 0.15,
+          gain: 0.1
+        });
+        this._tone({
+          type: 'triangle',
+          freqStart: 780 * pitch,
+          freqEnd: 540 * pitch,
+          duration: 0.12,
+          gain: 0.08,
+          delay: 0.02
+        });
+        return true;
+      }
+
+      case 'happiness':
+      default: {
+        // Sweet gentle short meow/trill
+        this._tone({
+          type: 'sine',
+          freqStart: 480 * pitch,
+          freqEnd: 710 * pitch,
+          duration: 0.11,
+          gain: 0.11
+        });
+        this._tone({
+          type: 'triangle',
+          freqStart: 640 * pitch,
+          freqEnd: 540 * pitch,
+          duration: 0.14,
+          gain: 0.09,
+          delay: 0.08
+        });
+        return true;
+      }
+    }
   }
 }

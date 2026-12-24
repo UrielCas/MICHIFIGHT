@@ -1684,6 +1684,161 @@ body.force-portrait-warning #orientation-overlay {
   white-space: nowrap;
 }
 
+.pet-room-option {
+  appearance: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  border-radius: 10px;
+  padding: 6px 8px;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+
+.pet-room-option:hover {
+  border-color: #ffd166;
+  background: rgba(255, 209, 102, 0.14);
+}
+
+.pet-room-option.active {
+  border-color: #52d681;
+  background: rgba(82, 214, 129, 0.22);
+}
+
+.pet-room-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.pet-room-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.pet-room-meta strong {
+  display: block;
+  font-size: 0.78rem;
+}
+
+.pet-room-meta small {
+  display: block;
+  font-size: 0.61rem;
+  color: var(--text-muted);
+}
+
+.pet-room-badges {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #ffe8a3;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pet-cat-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pet-cat-row .pet-cat-option {
+  flex: 1;
+  min-width: 0;
+}
+
+.pet-cat-bring-btn {
+  appearance: none;
+  border: 1.5px solid rgba(255, 209, 102, 0.55);
+  background: rgba(255, 209, 102, 0.16);
+  color: #ffe8a3;
+  border-radius: 9px;
+  padding: 6px 7px;
+  font-family: inherit;
+  font-size: 0.65rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pet-cat-bring-btn:hover {
+  background: rgba(255, 209, 102, 0.3);
+}
+
+.pet-cat-bring-btn[hidden] {
+  display: none !important;
+}
+
+/* Quick feed bar (opens when tapping the food bowl) */
+.pet-quick-feed {
+  position: absolute;
+  left: 50%;
+  bottom: max(14px, var(--safe-bottom));
+  transform: translateX(-50%);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(24, 16, 40, 0.9);
+  border: 2.5px solid rgba(255, 209, 102, 0.75);
+  border-radius: 16px;
+  padding: 6px 8px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  animation: popIn 0.14s ease-out;
+}
+
+.pet-quick-feed[hidden] {
+  display: none !important;
+}
+
+.pet-quick-feed-btn {
+  appearance: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff9f0;
+  border-radius: 11px;
+  padding: 6px 10px;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+}
+
+.pet-quick-feed-btn:hover:not(:disabled) {
+  border-color: #ffd166;
+  background: rgba(255, 209, 102, 0.2);
+}
+
+.pet-quick-feed-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.pet-quick-feed-btn small {
+  color: #ffd166;
+  font-weight: 900;
+  font-size: 0.66rem;
+}
+
+.pet-quick-feed-close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+  font-weight: 900;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
 .pet-cat-option {
   appearance: none;
   border: 1.5px solid rgba(255, 255, 255, 0.16);
